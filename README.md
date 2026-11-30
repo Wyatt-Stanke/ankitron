@@ -67,6 +67,20 @@ Other pieces: `WikidataSource` / `WikipediaSource` / `AISource` for fetched data
 names), `Field.derive` / `Field.computed` / `Field.cascade` for derived values,
 `Validate` for data checks, and `ProvenanceConfig` to embed where each value came from.
 
+## Sync to AnkiWeb
+
+```sh
+pip install -e '.[sync]'
+ankitron sync out/*.apkg --allow-updates     # prompts, or set ANKIWEB_USERNAME / ANKIWEB_PASSWORD
+```
+
+`sync` keeps its own collection (`~/.ankisync/collection.anki2`, separate from the desktop
+app) and uses Anki's sync engine: it pulls from AnkiWeb first, imports the decks, then pushes
+only what changed, so reviews from your phone are kept. `--allow-updates` lets a rebuilt deck
+update existing notes. If the import changes a note type's fields, AnkiWeb needs a full
+upload; `sync` stops and says so, and `--full-upload` allows it (your other devices then need
+a full download).
+
 ## Development
 
 ```sh

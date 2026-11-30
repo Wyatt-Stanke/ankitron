@@ -467,14 +467,15 @@ def _cmd_sync(args: argparse.Namespace) -> int:
             force_full_upload=args.full_upload,
             force_full_download=args.full_download,
             allow_updates=args.allow_updates,
-            full_download_import_sync=args.full_download_import_sync,
         )
 
         if result.imported_files:
             print(f"Imported {len(result.imported_files)} file(s)")
             print(f"  Added: {result.notes_added}, Updated: {result.notes_updated}")
+        if result.pull_action:
+            print(f"Pull: {result.pull_action}")
         if result.sync_action:
-            print(f"Sync: {result.sync_action}")
+            print(f"Push: {result.sync_action}")
 
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)

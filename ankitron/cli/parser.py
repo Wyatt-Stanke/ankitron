@@ -258,7 +258,9 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("doctor", help="Diagnose installation and dependencies")
 
     # ── sync ──
-    sync_p = subparsers.add_parser("sync", help="Sync .apkg files to AnkiWeb")
+    sync_p = subparsers.add_parser(
+        "sync", help="Pull from AnkiWeb, import .apkg files, push back (incremental)"
+    )
     sync_p.add_argument("files", nargs="+", help=".apkg files to sync")
     sync_p.add_argument("-u", "--username", default=None, help="AnkiWeb username")
     sync_p.add_argument("-p", "--password", default=None, help="AnkiWeb password")
@@ -269,10 +271,17 @@ def build_parser() -> argparse.ArgumentParser:
     sync_p.add_argument(
         "--collection",
         default=None,
-        help="Collection path (~/.local/share/Anki2/User 1/collection.anki2)",
+        help="Staging collection path (default: ~/.ankisync/collection.anki2)",
     )
-    sync_p.add_argument("--full-upload", action="store_true")
-    sync_p.add_argument("--full-download", action="store_true")
-    sync_p.add_argument("--full-download-import-sync", action="store_true")
+    sync_p.add_argument(
+        "--full-upload",
+        action="store_true",
+        help="If AnkiWeb needs a full sync after the import, replace AnkiWeb with the local copy",
+    )
+    sync_p.add_argument(
+        "--full-download",
+        action="store_true",
+        help="Replace the local copy with AnkiWeb's before importing, even if a normal sync works",
+    )
 
     return parser
