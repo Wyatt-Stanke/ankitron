@@ -1,4 +1,5 @@
 from ankitron.sources.csv_source import CSVSource
+from ankitron.sources.inline_source import InlineSource
 from ankitron.sources.link_strategy import LinkStrategy
 from ankitron.sources.text_source import TextSource
 from ankitron.sources.wikidata.wikidata import WikidataSource
@@ -7,6 +8,7 @@ __all__ = [
     "AICardSource",
     "AISource",
     "CSVSource",
+    "InlineSource",
     "LinkStrategy",
     "TextSource",
     "WikidataSource",

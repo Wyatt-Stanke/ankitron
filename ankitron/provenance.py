@@ -13,7 +13,10 @@ import enum
 import json
 from dataclasses import dataclass
 from dataclasses import field as dc_field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 class ProvenancePosition(enum.Enum):
@@ -159,12 +162,18 @@ def provenance_to_json(
     for fname, rec in records.items():
         # Bitmask for boolean flags — omit entirely when 0
         flags = 0
-        if rec.cached:       flags |= 1
-        if rec.overridden:   flags |= 2
-        if rec.ai_generated: flags |= 4
-        if rec.ai_reviewed:  flags |= 8
-        if rec.verification: flags |= 16
-        if rec.flagged:      flags |= 32
+        if rec.cached:
+            flags |= 1
+        if rec.overridden:
+            flags |= 2
+        if rec.ai_generated:
+            flags |= 4
+        if rec.ai_reviewed:
+            flags |= 8
+        if rec.verification:
+            flags |= 16
+        if rec.flagged:
+            flags |= 32
 
         key = rec.source_key or ""
         is_dominant = (rec.source_type or "", rec.source_name or "") == dominant
@@ -180,7 +189,7 @@ def provenance_to_json(
 
         if is_dominant:
             if flags == 0 and not extra:
-                fields_data[fname] = key          # simplest: bare string
+                fields_data[fname] = key  # simplest: bare string
             elif extra:
                 fields_data[fname] = [key, flags, extra]
             else:

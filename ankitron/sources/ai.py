@@ -367,8 +367,10 @@ class AISource:
             f"Field: {field_name}",
             f"Instruction: {prompt_template}",
             "",
-            "Respond ONLY with a JSON array. Each element must have "
-            '"pk" (the item identifier) and "value" (your generated content).',
+            (
+                "Respond ONLY with a JSON array. Each element must have "
+                '"pk" (the item identifier) and "value" (your generated content).'
+            ),
             "",
             "Items:",
         ]

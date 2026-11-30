@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from pathlib import Path
 
-from ankitron.deck import FieldRule
+from ankitron.field_types import FieldRule
 from ankitron.logging import log_info, log_success, log_warn
 from ankitron.media.generated import MediaFormat, MediaType
 from ankitron.transform import Transform, apply_transform_chain
@@ -39,7 +39,7 @@ def _process_media_fields(
         return
 
     # Get cache directory
-    from ankitron.cache import MEDIA_CACHE_DIR as cache_dir
+    from ankitron.cache import MEDIA_CACHE_DIR as cache_dir  # noqa: N811
 
     cache_dir.mkdir(parents=True, exist_ok=True)
 

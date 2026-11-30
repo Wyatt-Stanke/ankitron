@@ -8,12 +8,11 @@ import re
 import time
 from typing import Any, Literal
 
-
 # ---------------------------------------------------------------------------
 # Cost constants
 # ---------------------------------------------------------------------------
 
-_INPUT_COST_PER_TOKEN: float = 0.003 / 1000   # $0.003 per 1 k input tokens
+_INPUT_COST_PER_TOKEN: float = 0.003 / 1000  # $0.003 per 1 k input tokens
 _OUTPUT_COST_PER_TOKEN: float = 0.015 / 1000  # $0.015 per 1 k output tokens
 _BATCH_DISCOUNT: float = 0.5
 
@@ -33,6 +32,7 @@ def calculate_cost(tokens_in: int, tokens_out: int, *, batch: bool = False) -> f
 # ---------------------------------------------------------------------------
 # Client setup
 # ---------------------------------------------------------------------------
+
 
 def require_anthropic_client(extra_name: str = "ai") -> Any:
     """Import anthropic, validate the API key, and return an initialised client.
@@ -65,6 +65,7 @@ def require_anthropic_client(extra_name: str = "ai") -> Any:
 # ---------------------------------------------------------------------------
 # API call helpers
 # ---------------------------------------------------------------------------
+
 
 def call_api_with_retry(
     client: Any,
@@ -123,6 +124,7 @@ def call_api_with_retry(
 # Response parsing
 # ---------------------------------------------------------------------------
 
+
 def parse_json_response(text: str) -> list[Any]:
     """Parse a JSON array from an LLM response, tolerating markdown fences.
 
@@ -134,7 +136,7 @@ def parse_json_response(text: str) -> list[Any]:
     cleaned = text.strip()
     if cleaned.startswith("```"):
         first_nl = cleaned.index("\n") if "\n" in cleaned else 3
-        cleaned = cleaned[first_nl + 1:]
+        cleaned = cleaned[first_nl + 1 :]
         cleaned = cleaned.removesuffix("```").strip()
 
     cleaned = re.sub(r",\s*([}\]])", r"\1", cleaned)

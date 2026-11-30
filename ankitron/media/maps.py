@@ -10,7 +10,6 @@ Requires the `maps` extra: ``pip install ankitron[maps]``.
 from __future__ import annotations
 
 import contextlib
-
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -25,6 +24,7 @@ _WEB_MERCATOR_HALF_CIRC = 20037508.34
 def _ensure_deps() -> None:
     """Check that map rendering dependencies are installed."""
     from ankitron.dependencies import ensure_deps
+
     ensure_deps(["matplotlib", "contextily"], "maps")
 
 
@@ -152,6 +152,7 @@ def _set_extent_from_point(ax: Any, lat: float, lon: float, zoom: int) -> None:
 def map_cache_key(lat: float, lon: float, config: MapConfig) -> str:
     """Generate a cache key for a map rendering."""
     from ankitron.media.pipeline import make_cache_key
+
     data = (
         f"{lat:.6f},{lon:.6f},{config.zoom},{config.width},"
         f"{config.height},{config.style},{config.highlight_color}"

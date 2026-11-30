@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import genanki
 
 from ankitron.cache import MEDIA_CACHE_DIR
-from ankitron.media.generated import MediaType
 from ankitron.identity import generate_deck_id, generate_model_id, generate_note_id
 from ankitron.logging import (
     log_info,
@@ -17,6 +16,7 @@ from ankitron.logging import (
     make_progress,
     section_header,
 )
+from ankitron.media.generated import MediaType
 from ankitron.provenance import is_provenance_enabled, provenance_to_json
 from ankitron.utils import get_pk_value
 
@@ -65,7 +65,7 @@ def resolve_tags(tag_list: list[str | Tag], row: dict) -> list[str]:
 
 def build_genanki_model(deck_cls: type[Deck]) -> genanki.Model:
     """Construct a genanki.Model from a Deck subclass's fields and cards."""
-    from ankitron.deck import _FIELD_REF_PATTERN
+    from ankitron.deck import card_is_cloze, template_field_refs
     from ankitron.provenance import render_provenance_html
 
     model_id = generate_model_id(deck_cls.__qualname__)
@@ -80,18 +80,28 @@ def build_genanki_model(deck_cls: type[Deck]) -> genanki.Model:
 
     gk_templates = []
     for card_cls in deck_cls._deck_cards:
+        # Build the back template locally. Never write it back onto the Card class:
+        # DeckFamily members share Card classes, so mutating them stacked one extra
+        # provenance panel onto every later member of the family.
+        back = card_cls.back
         if prov_enabled:
-            card_fields = _FIELD_REF_PATTERN.findall(card_cls.front + card_cls.back)
+            card_fields = list(
+                dict.fromkeys(
+                    name for name, _ in template_field_refs(card_cls.front + card_cls.back)
+                )
+            )
             prov_config = getattr(deck_cls, "provenance", None)
-            card_cls.back += render_provenance_html(prov_config, card_fields or None)
+            back += render_provenance_html(prov_config, card_fields or None)
 
         gk_templates.append(
             {
                 "name": card_cls.__name__,
                 "qfmt": card_cls.front,
-                "afmt": card_cls.back,
+                "afmt": back,
             }
         )
+
+    is_cloze = any(card_is_cloze(c) for c in deck_cls._deck_cards)
 
     css = getattr(deck_cls, "css", None) or ""
 
@@ -106,7 +116,31 @@ def build_genanki_model(deck_cls: type[Deck]) -> genanki.Model:
         fields=gk_fields,
         templates=gk_templates,
         css=css,
+        model_type=genanki.Model.CLOZE if is_cloze else genanki.Model.FRONT_BACK,
     )
+
+
+_CLOZE_DELETION = re.compile(r"\{\{c\d+::")
+
+
+def _check_cloze_rows(deck_cls: type[Deck], rows: list[dict]) -> None:
+    """Every note in a cloze deck needs at least one {{cN::...}} or Anki makes no card."""
+    from ankitron.deck import cloze_field_names
+
+    cloze_fields = cloze_field_names(deck_cls._deck_cards)
+    if not cloze_fields:
+        return
+    empty = [
+        get_pk_value(row, deck_cls._pk_field_attr)
+        for row in rows
+        if not any(_CLOZE_DELETION.search(str(row.get(f, ""))) for f in cloze_fields)
+    ]
+    if empty:
+        raise RuntimeError(
+            f"Deck '{deck_cls._deck_name}': {len(empty)} note(s) have no cloze deletion "
+            f"in {', '.join(sorted(cloze_fields))} and would produce no cards: "
+            + ", ".join(repr(pk) for pk in empty[:10])
+        )
 
 
 def export_deck(deck_instance: Deck, path: str) -> None:
@@ -144,6 +178,7 @@ def export_deck(deck_instance: Deck, path: str) -> None:
             f"Each row must have a unique PK."
         )
 
+    _check_cloze_rows(deck_cls, deck_instance._data)
     model = build_genanki_model(deck_cls)
     deck_id = generate_deck_id(deck_cls.__qualname__)
     gk_deck = genanki.Deck(deck_id=deck_id, name=deck_cls._deck_name)

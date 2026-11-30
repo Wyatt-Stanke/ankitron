@@ -6,7 +6,13 @@ from ankitron.deck import Card, Deck, Field, FieldKind, FieldRule, PKStrategy, T
 from ankitron.deck_family import DeckFamily
 from ankitron.media import ChartConfig, GeneratedMedia, MapConfig, MediaFormat, MediaType
 from ankitron.provenance import ProvenanceConfig, ProvenancePosition, ProvenanceStyle
-from ankitron.sources import CSVSource, LinkStrategy, WikidataSource
+from ankitron.sources import (
+    CSVSource,
+    InlineSource,
+    LinkStrategy,
+    TextSource,
+    WikidataSource,
+)
 from ankitron.transform import Transform
 from ankitron.validation import OnMismatch, Severity, Validate, VerifyStrategy
 
@@ -20,6 +26,7 @@ __all__ = [
     "FieldKind",
     "FieldRule",
     "GeneratedMedia",
+    "InlineSource",
     "LinkStrategy",
     "MapConfig",
     "MediaFormat",
@@ -31,6 +38,7 @@ __all__ = [
     "ProvenanceStyle",
     "Severity",
     "Tag",
+    "TextSource",
     "Transform",
     "Validate",
     "VerifyStrategy",
