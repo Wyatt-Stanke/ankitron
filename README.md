@@ -23,17 +23,17 @@ Import the `.apkg` from `out/` into Anki.
 
 ## Decks
 
-Basic cards from a CSV (`cards/school/spanish/2/5/por_para/grammar.py`):
+Basic cards from a CSV (or TSV, picked by extension):
 
 ```python
-class PorParaGrammar(Deck):
-    csv = CSVSource(path="cards/school/spanish/2/5/por_para/por_para_grammar.csv")
-    rule = csv.Field("Rule", pk=PKStrategy.FIELD_VALUE)
-    por_or_para = csv.Field("PorOrPara")
+class Vocabulary(Deck):
+    csv = CSVSource(path="cards/vocab.csv")
+    word = csv.Field("Word", pk=PKStrategy.FIELD_VALUE)
+    meaning = csv.Field("Meaning")
 
-    class RuleToAnswer(Card):
-        front = "{{rule}}"
-        back = "{{por_or_para}}"
+    class WordToMeaning(Card):
+        front = "{{word}}"
+        back = "{{meaning}}"
 ```
 
 Cloze cards from notes written inline (`cards/school/drivers_ed/chapters_1_5.py`):
