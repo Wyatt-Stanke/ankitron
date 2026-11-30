@@ -90,7 +90,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "ARG", "PLR2004"]
-"cards/**/*.py" = ["E501", "RUF001"] # card copy is prose; long lines and typographic quotes are fine
+"cards/**/*.py" = ["E501", "RUF001", "RUF012"] # card copy is prose; class attrs are the deck DSL
 "ankitron/cli/*" = ["T20"]
 "ankitron/sources/*.py" = ["N802", "ARG002"] # Field() factories + stub args
 "ankitron/sources/wikidata/*.py" = ["N802"]

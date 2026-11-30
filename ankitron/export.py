@@ -297,5 +297,7 @@ def export_deck(deck_instance: Deck, path: str) -> None:
     if media_files:
         pkg.media_files = media_files
         log_info(f"Bundling {len(media_files)} media files")
+    if out_dir := os.path.dirname(path):
+        os.makedirs(out_dir, exist_ok=True)
     pkg.write_to_file(path)
     log_success(f"Exported {len(deck_instance._data)} notes to [bold]{path}[/bold]")

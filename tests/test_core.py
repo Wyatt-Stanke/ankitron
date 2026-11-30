@@ -87,7 +87,7 @@ def test_cloze_deck_with_two_cards_is_rejected():
 
 def test_cloze_kind_without_cloze_template_is_rejected():
     src = InlineSource([])
-    with pytest.raises(TypeError, match="FieldKind.CLOZE"):
+    with pytest.raises(TypeError, match=r"FieldKind\.CLOZE"):
 
         class Bad(Deck):
             notes = src
