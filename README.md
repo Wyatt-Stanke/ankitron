@@ -40,10 +40,15 @@ Cloze cards from notes written inline (`cards/school/drivers_ed/chapters_1_5.py`
 
 ```python
 class DriversEd(Deck):
-    notes = InlineSource([
-        {"id": "speed.school", "topic": "Speed limits",
-         "text": "School zones: {{c1::25}} mph."},
-    ])
+    notes = InlineSource(
+        [
+            {
+                "id": "speed.school",
+                "topic": "Speed limits",
+                "text": "School zones: {{c1::25}} mph.",
+            },
+        ]
+    )
     note_id = notes.Field("id", pk=PKStrategy.FIELD_VALUE, internal=True)
     topic = notes.Field("topic")
     text = notes.Field("text", kind=FieldKind.CLOZE)
