@@ -6,7 +6,7 @@ dependencies = ["genanki", "requests", "rich"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-mock", "types-requests", "ruff>=0.8"]
-sync = ["anki", "zstandard"]
+sync = ["anki"]
 wikipedia = ["mwparserfromhell>=0.6"]
 ai = ["anthropic"]
 media = ["resvg-py>=0.1", "Pillow>=10.0"]
