@@ -22,5 +22,12 @@ __all__ = [
     "OnMismatch",
     "Severity",
     "Validate",
+    "ValidatorResult",
+    "VerificationCheck",
+    "VerificationResult",
+    "VerifyConfig",
+    "VerifyStatus",
     "VerifyStrategy",
+    "run_validators",
+    "run_verification",
 ]

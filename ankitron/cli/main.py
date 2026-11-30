@@ -218,7 +218,7 @@ def _export_merged(instances: list[Any], args: argparse.Namespace) -> None:
     from ankitron.export import build_genanki_model, resolve_tags
     from ankitron.identity import generate_deck_id, generate_note_id
     from ankitron.logging import log_success
-    from ankitron.provenance import ProvenanceConfig, ProvenancePosition, provenance_to_json
+    from ankitron.provenance import provenance_to_json
 
     package = genanki.Package([])
     media_files: list[str] = []
@@ -234,6 +234,7 @@ def _export_merged(instances: list[Any], args: argparse.Namespace) -> None:
 
         # Check provenance config
         from ankitron.provenance import is_provenance_enabled
+
         prov_enabled = is_provenance_enabled(cls)
         provenance_data = getattr(instance, "_provenance", None)
 

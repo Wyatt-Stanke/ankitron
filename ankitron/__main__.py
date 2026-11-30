@@ -1,4 +1,4 @@
-"""Allow running ankisync as a module: python -m ankisync"""
+"""Allow running ankitron as a module: python -m ankitron"""
 
 from ankitron.cli.main import main
 

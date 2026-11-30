@@ -13,6 +13,7 @@ from ankitron.preview.app import create_preview_app
 
 def _ensure_deps() -> None:
     from ankitron.dependencies import ensure_deps
+
     ensure_deps(["fastapi", "uvicorn"], "preview")
 
 

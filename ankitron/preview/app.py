@@ -116,6 +116,7 @@ def create_preview_app(
     app = FastAPI(title="ankitron preview")
 
     from ankitron.cache import MEDIA_CACHE_DIR
+
     MEDIA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     app.mount("/media", StaticFiles(directory=str(MEDIA_CACHE_DIR)), name="media")
 

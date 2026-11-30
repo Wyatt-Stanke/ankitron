@@ -31,7 +31,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["ankitron*", "ankisync*"]
+include = ["ankitron*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -89,8 +89,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "ARG", "PLR2004"]
+"cards/**/*.py" = ["E501", "RUF001", "RUF012"] # card copy is prose; class attrs are the deck DSL
 "ankitron/cli/*" = ["T20"]
-"mvp.py" = ["T20", "E501", "N801"] # card class names match Anki conventions
 "ankitron/sources/*.py" = ["N802", "ARG002"] # Field() factories + stub args
 "ankitron/sources/wikidata/*.py" = ["N802"]
 "ankitron/validation/validators.py" = [
@@ -104,7 +105,10 @@ ignore = [
     "ARG002",
 ] # min/max kwargs + stub args
 "ankitron/preview/server.py" = ["E501"] # embedded HTML templates
-"ankitron/provenance.py" = ["E501"] # embedded CSS/JS/HTML strings
+"ankitron/provenance.py" = [
+    "E501",
+    "ARG001", # provenance_to_json keeps deck_name/pk params for callers; v1 format dropped them
+] # embedded CSS/JS/HTML strings
 
 [tool.ruff.format]
 quote-style = "double"

@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 def _ensure_deps() -> None:
     """Check that chart rendering dependencies are installed."""
     from ankitron.dependencies import ensure_deps
+
     ensure_deps(["matplotlib"], "charts")
 
 
@@ -124,6 +125,7 @@ def chart_cache_key(
 ) -> str:
     """Generate a cache key for a chart rendering."""
     from ankitron.media.pipeline import make_cache_key
+
     data = (
         f"{values},{config.chart_type},{config.width},"
         f"{config.height},{config.color},{highlight_index}"

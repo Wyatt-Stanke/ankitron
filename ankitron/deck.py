@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from dataclasses import field as dc_field
-from enum import Enum
 from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
@@ -14,31 +13,6 @@ if TYPE_CHECKING:
 
 from rich import box
 from rich.table import Table
-
-
-class FieldKind(Enum):
-    """Declares the type of content a field contains."""
-
-    TEXT = "text"
-    IMAGE = "image"
-    AUDIO = "audio"
-    CLOZE = "cloze"
-
-
-class PKStrategy(Enum):
-    """Controls how the primary key value is derived for note ID generation."""
-
-    FIELD_VALUE = "field_value"
-    SOURCE_ID = "source_id"
-
-
-class FieldRule(Enum):
-    """Per-field expectation about data completeness."""
-
-    REQUIRED = "required"  # fetch() raises error if missing
-    EXPECTED = "expected"  # fetch() logs warning if missing
-    OPTIONAL = "optional"  # Missing values are expected and normal
-
 
 from ankitron.cache import Cache
 from ankitron.deck_fetch_pipeline import (
@@ -55,6 +29,7 @@ from ankitron.deck_fetch_pipeline import (
     _run_validators,
     _toposort_sources,
 )
+from ankitron.field_types import FieldKind, FieldRule, PKStrategy
 from ankitron.logging import (
     console,
     log_info,
@@ -65,10 +40,61 @@ from ankitron.logging import (
 )
 from ankitron.transform import Transform
 
+__all__ = [
+    "Card",
+    "Deck",
+    "Field",
+    "FieldKind",
+    "FieldRule",
+    "PKStrategy",
+    "Tag",
+    "template_field_refs",
+]
 
+
+# Plain ``{{field}}`` substitutions only. Used by the live preview to render
+# templates; validation uses ``template_field_refs`` which also sees filters
+# and conditional sections.
 _FIELD_REF_PATTERN = re.compile(
     r"\{\{(?!FrontSide|Tags|Type|Deck|Subdeck|CardFlag|Card|#|/|\^|type:|hint:|text:|cloze:|type:cloze:|type:nc:|c\d+::)(\w+)\}\}"
 )
+
+_MUSTACHE_PATTERN = re.compile(r"\{\{([^{}]+)\}\}")
+_SPECIAL_TEMPLATE_NAMES = frozenset(
+    {"FrontSide", "Tags", "Type", "Deck", "Subdeck", "CardFlag", "Card"}
+)
+
+
+def template_field_refs(template: str) -> list[tuple[str, tuple[str, ...]]]:
+    """Return ``(field_name, filters)`` for every field a card template references.
+
+    Understands plain refs (``{{word}}``), filtered refs (``{{cloze:text}}``,
+    ``{{hint:notes}}``, ``{{type:answer}}``) and conditional sections
+    (``{{#notes}}`` / ``{{^notes}}`` / ``{{/notes}}``). Anki's built-in names such
+    as ``{{FrontSide}}`` are skipped.
+    """
+    refs: list[tuple[str, tuple[str, ...]]] = []
+    for match in _MUSTACHE_PATTERN.finditer(template):
+        inner = match.group(1).strip()
+        if not inner or inner.startswith("!") or re.match(r"c\d+::", inner):
+            continue
+        if inner[0] in "#^/":
+            name, filters = inner[1:].strip(), ()
+        else:
+            *filter_parts, name = (part.strip() for part in inner.split(":"))
+            filters = tuple(filter_parts)
+        if name and name not in _SPECIAL_TEMPLATE_NAMES:
+            refs.append((name, filters))
+    return refs
+
+
+def card_is_cloze(card_cls: type[Card]) -> bool:
+    """True if the card template renders a field through Anki's ``cloze:`` filter."""
+    return any(
+        "cloze" in filters
+        for side in (card_cls.front, card_cls.back)
+        for _, filters in template_field_refs(side)
+    )
 
 
 @dataclass
@@ -220,6 +246,11 @@ class Card:
     Each Card subclass must define `front` and `back` class attributes
     with {{field_name}} references.
 
+    Cloze decks: render a field through Anki's cloze filter on both sides
+    (``front = "{{cloze:text}}"``, ``back = "{{cloze:text}}<br>{{extra}}"``) and the
+    deck is exported with a Cloze note type, one card per ``{{cN::...}}`` deletion.
+    A cloze deck has exactly one Card subclass, as Anki requires.
+
     WARNING: The declaration order of Card subclasses determines the Anki
     card template ordinal. Changing the order will misidentify cards and
     cause review history to be misassociated. Always add new Card types at
@@ -366,7 +397,7 @@ def _validate_deck_structure(
     for card_cls in cards:
         for side_name in ("front", "back"):
             template_str = getattr(card_cls, side_name)
-            refs = _FIELD_REF_PATTERN.findall(template_str)
+            refs = [name for name, _ in template_field_refs(template_str)]
             for ref in refs:
                 all_referenced_fields.add(ref)
                 if ref not in field_names:
@@ -382,6 +413,8 @@ def _validate_deck_structure(
                         f"{cls.__name__}.{card_cls.__name__}: template references "
                         f"'{{{{{ref}}}}}', but that field is marked as internal.{hint}"
                     )
+
+    _validate_cloze(cls, fields, cards)
 
     for attr_name, fld in fields:
         if fld.internal or fld.unused_ok:
@@ -416,6 +449,36 @@ def _validate_deck_structure(
                         f"{cls.__name__}: field '{attr_name}' has a computed input "
                         f"that is not declared on this deck."
                     )
+
+
+def cloze_field_names(cards: list[type[Card]]) -> set[str]:
+    """Names of the fields rendered through the ``cloze:`` filter in any card."""
+    return {
+        name
+        for card_cls in cards
+        for side in (card_cls.front, card_cls.back)
+        for name, filters in template_field_refs(side)
+        if "cloze" in filters
+    }
+
+
+def _validate_cloze(cls: type, fields: list[tuple[str, Field]], cards: list[type[Card]]) -> None:
+    """Cloze decks need exactly one card template; FieldKind.CLOZE must match usage."""
+    cloze_cards = [c for c in cards if card_is_cloze(c)]
+    cloze_fields = cloze_field_names(cards)
+    if cloze_cards and len(cards) > 1:
+        names = ", ".join(c.__name__ for c in cards)
+        raise TypeError(
+            f"{cls.__name__}: a cloze deck must declare exactly one Card subclass "
+            f"(Anki generates one card per cloze deletion), found {len(cards)}: {names}. "
+            "Put basic cards in a separate Deck."
+        )
+    for attr_name, fld in fields:
+        if fld.kind == FieldKind.CLOZE and attr_name not in cloze_fields:
+            raise TypeError(
+                f"{cls.__name__}: field '{attr_name}' is FieldKind.CLOZE but no card "
+                f"renders it with '{{{{cloze:{attr_name}}}}}'."
+            )
 
 
 def _validate_pk(cls: type, pk_fields: list[tuple[str, Field]]) -> None:

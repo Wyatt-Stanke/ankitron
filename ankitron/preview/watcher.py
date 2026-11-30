@@ -16,6 +16,7 @@ def start_watcher(filepath: str, host: str, port: int) -> Callable[[], None]:
     Returns a stop function to shut down the watcher.
     """
     from ankitron.dependencies import ensure_deps
+
     ensure_deps(["watchdog"], "preview")
 
     from watchdog.events import FileSystemEvent, FileSystemEventHandler

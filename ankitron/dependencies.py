@@ -20,6 +20,5 @@ def ensure_deps(packages: list[str], extra: str) -> None:
     if missing:
         pkg_str = ", ".join(missing)
         raise ImportError(
-            f"This feature requires: {pkg_str}. "
-            f"Install with: pip install ankitron[{extra}]"
+            f"This feature requires: {pkg_str}. Install with: pip install ankitron[{extra}]"
         )

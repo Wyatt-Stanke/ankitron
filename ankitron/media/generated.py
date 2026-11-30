@@ -73,7 +73,8 @@ class GeneratedMedia:
         internal: bool = False,
         unused_ok: bool = False,
     ) -> Field:
-        from ankitron.deck import Field as DeckField, FieldKind
+        from ankitron.deck import Field as DeckField
+        from ankitron.deck import FieldKind
 
         fld = DeckField(
             kind=FieldKind.IMAGE,
