@@ -1,20 +1,20 @@
 """
-Español 3 Honores: irregular past participles used as adjectives.
+Español 3 Honores: irregular past participles.
 
-Scope (Wyatt, for the Dec 10 quiz): exactly the twelve verbs on the class
+Scope (Wyatt, for the Dec 10 test): exactly the twelve verbs on the class
 slide "Participio Pasado: Irregulares": abrir, decir, describir, descubrir,
-escribir, hacer, morir, poner, resolver, romper, ver, volver. For each verb:
-what the infinitive means (both directions), its participle, and the
-participle agreeing as an adjective (-o/-a/-os/-as).
+escribir, hacer, morir, poner, resolver, romper, ver, volver.
+
+Test format (Wyatt, Dec 9): given the Spanish infinitive, write the irregular
+participle (he uses masculine singular throughout) and the English meaning of
+the infinitive. So every card's front is the infinitive, and the deck tests
+exactly those two facts per verb.
 
 Card design:
-- One fact per card. The meaning note has two deletions, one per direction,
-  so its two cards are siblings and get buried apart.
-- Agreement is tested in context: a short sentence, the infinitive in
-  brackets, an English cue, and the participle hidden. The twelve sentences
-  split evenly across -o, -a, -os and -as.
-- Each trap has its own note: regular-looking forms (abrido, rompido,
-  resolvido) and a participle that doesn't agree.
+- One fact per card: the participle and the meaning are separate notes, so
+  each card asks for one answer.
+- A few pattern notes (-olver -> -uelto; describir/descubrir follow escribir
+  and cubrir) and one trap note per regular-looking wrong form.
 
 Note ids are stable slugs: editing a note keeps its review history, renaming an
 id starts the note over.
@@ -32,141 +32,46 @@ def group(tag: str):
     return note
 
 
-def en(cue: str) -> str:
-    """The English cue shown under a Spanish sentence."""
-    return f'<div class="en">{cue}</div>'
-
-
-# The twelve verbs: infinitive, meaning, cloze hint for English -> Spanish (only
-# where another common verb fits the English), participle, adjective meaning.
+# The twelve verbs: infinitive, English meaning, participle (masculine singular).
 VERBS = [
-    ("abrir", "to open", "", "abierto", "open, opened"),
-    ("decir", "to say, to tell", "", "dicho", "said, told"),
-    ("describir", "to describe", "", "descrito", "described"),
-    ("descubrir", "to discover", "", "descubierto", "discovered"),
-    ("escribir", "to write", "", "escrito", "written"),
-    ("hacer", "to do, to make", "", "hecho", "done, made"),
-    ("morir", "to die", "", "muerto", "dead"),
-    ("poner", "to put, to place, to set", "", "puesto", "put, placed, set"),
-    ("resolver", "to resolve, to solve", "", "resuelto", "resolved, solved"),
-    ("romper", "to break", "r…", "roto", "broken"),
-    ("ver", "to see", "", "visto", "seen"),
-    ("volver", "to return, to come back", "v…", "vuelto", "returned; turned"),
+    ("abrir", "to open", "abierto"),
+    ("decir", "to say, to tell", "dicho"),
+    ("describir", "to describe", "descrito"),
+    ("descubrir", "to discover", "descubierto"),
+    ("escribir", "to write", "escrito"),
+    ("hacer", "to do, to make", "hecho"),
+    ("morir", "to die", "muerto"),
+    ("poner", "to put, to place, to set", "puesto"),
+    ("resolver", "to resolve, to solve", "resuelto"),
+    ("romper", "to break", "roto"),
+    ("ver", "to see", "visto"),
+    ("volver", "to return, to come back", "vuelto"),
 ]
 
 VOLVER_NOTE = (
-    "Volver also means to turn (over, around): volver la cabeza. "
-    "To turn into is volverse: se volvió loco."
+    "The class slide says turn into, which is volverse (se volvió loco). "
+    "Volver alone can also mean to turn: volver la cabeza."
 )
 
-# -- Meanings ---------------------------------------------------------------------
+# -- Meanings: infinitive -> English ----------------------------------------------
 
 mean = group("Significados")
 MEANINGS = [
     mean(
-        inf,
-        "Significado",
-        f"{{{{c2::{inf}{'::' + hint if hint else ''}}}}} = {{{{c1::{english}}}}}",
-        VOLVER_NOTE if inf == "volver" else "",
+        inf, "Significado", f"{inf} = {{{{c1::{english}}}}}", VOLVER_NOTE if inf == "volver" else ""
     )
-    for inf, english, hint, _, _ in VERBS
+    for inf, english, _ in VERBS
 ]
 
-# -- Participles ------------------------------------------------------------------
+# -- Participles: infinitive -> participle ----------------------------------------
 
 part = group("Participios")
-PARTICIPLES = [
-    part(
-        inf,
-        "Participio pasado",
-        f"{inf} → {{{{c1::{pp}}}}}",
-        f"{pp[:-1]}o/a/os/as · {adj}",
-    )
-    for inf, _, _, pp, adj in VERBS
-]
+PARTICIPLES = [part(inf, "Participio pasado", f"{inf} → {{{{c1::{pp}}}}}") for inf, _, pp in VERBS]
 
-# -- Agreement in context ---------------------------------------------------------
-
-agree = group("Concordancia")
-AGR = "Participio como adjetivo"
-AGREEMENT = [
-    # -a
-    agree("abrir", AGR, "La puerta está {{c1::abierta}}. (abrir)" + en("The door is open.")),
-    agree(
-        "escribir",
-        AGR,
-        "La carta está {{c1::escrita}} en español. (escribir)"
-        + en("The letter is written in Spanish."),
-    ),
-    agree("poner", AGR, "La mesa está {{c1::puesta}}. (poner)" + en("The table is set.")),
-    # -o
-    agree("morir", AGR, "El pez está {{c1::muerto}}. (morir)" + en("The fish is dead.")),
-    agree(
-        "descubrir",
-        AGR,
-        "Es un planeta {{c1::descubierto}} en 2020. (descubrir)"
-        + en("It's a planet discovered in 2020."),
-    ),
-    agree(
-        "ver",
-        AGR,
-        "Fue el partido más {{c1::visto}} del año. (ver)"
-        + en("It was the most watched game of the year."),
-    ),
-    # -os
-    agree(
-        "describir",
-        AGR,
-        "Los lugares {{c1::descritos}} en el libro son reales. (describir)"
-        + en("The places described in the book are real."),
-    ),
-    agree(
-        "resolver",
-        AGR,
-        "Los problemas ya están {{c1::resueltos}}. (resolver)"
-        + en("The problems are already solved."),
-    ),
-    agree("romper", AGR, "Los platos están {{c1::rotos}}. (romper)" + en("The plates are broken.")),
-    # -as
-    agree(
-        "decir",
-        AGR,
-        "Las palabras {{c1::dichas}} en la reunión fueron importantes. (decir)"
-        + en("The words said at the meeting were important."),
-    ),
-    agree("hacer", AGR, "Las camas están {{c1::hechas}}. (hacer)" + en("The beds are made.")),
-    agree(
-        "volver",
-        AGR,
-        "Las sillas están {{c1::vueltas}} hacia la pizarra. (volver)"
-        + en("The chairs are turned toward the board."),
-        "Here volver is to turn.",
-    ),
-]
-
-# -- Rules ------------------------------------------------------------------------
+# -- Patterns -----------------------------------------------------------------------
 
 rule = group("Reglas")
 RULES = [
-    rule(
-        "regular",
-        "Participio regular",
-        "Regular past participles: -ar → {{c1::-ado}}, -er/-ir → {{c2::-ido}}.<br>"
-        "<i>hablar → hablado, comer → comido</i>",
-        "The twelve verbs in this deck don't follow this.",
-    ),
-    rule(
-        "agreement",
-        "Participio como adjetivo",
-        "Used as an adjective, the past participle agrees with its noun in "
-        "{{c1::gender and number}}.<br><i>la puerta abierta, los platos rotos</i>",
-    ),
-    rule(
-        "estar",
-        "Participio como adjetivo",
-        "Estar + past participle describes {{c1::a state or condition}}, the result of an "
-        "action.<br><i>La tienda está cerrada.</i>",
-    ),
     rule(
         "olver",
         "Patrón",
@@ -182,30 +87,18 @@ RULES = [
     ),
 ]
 
-# -- Traps ------------------------------------------------------------------------
+# -- Traps --------------------------------------------------------------------------
 
 fix = group("Corregir")
 FIX = "Corrige el error"
 FIXES = [
-    fix("abrido", FIX, "<s>La ventana está abrida.</s><br>{{c1::La ventana está abierta.}}"),
-    fix("rompido", FIX, "<s>El vaso está rompido.</s><br>{{c1::El vaso está roto.}}"),
-    fix(
-        "resolvido",
-        FIX,
-        "<s>El misterio está resolvido.</s><br>{{c1::El misterio está resuelto.}}",
-    ),
-    fix(
-        "agreement",
-        FIX,
-        "<s>Las ventanas están abierto.</s><br>{{c1::Las ventanas están abiertas.}}",
-        "The participle agrees with ventanas: feminine plural.",
-    ),
-    fix(
-        "hecho-agreement",
-        FIX,
-        "<s>La tarea está hecho.</s><br>{{c1::La tarea está hecha.}}",
-        "The participle agrees with tarea: feminine singular.",
-    ),
+    fix(slug, FIX, f"{inf} → <s>{wrong}</s> {{{{c1::{right}}}}}")
+    for slug, inf, wrong, right in [
+        ("abrido", "abrir", "abrido", "abierto"),
+        ("rompido", "romper", "rompido", "roto"),
+        ("resolvido", "resolver", "resolvido", "resuelto"),
+        ("volvido", "volver", "volvido", "vuelto"),
+    ]
 ]
 
 
@@ -213,7 +106,7 @@ class Participios(Deck):
     deck_name = "School::Español 3 Honores::Participios irregulares"
     model_name = "ankitron::Cloze with topic (Participios)"
 
-    notes = InlineSource(MEANINGS + PARTICIPLES + AGREEMENT + RULES + FIXES)
+    notes = InlineSource(MEANINGS + PARTICIPLES + RULES + FIXES)
 
     note_id = notes.Field("id", pk=PKStrategy.FIELD_VALUE, internal=True)
     section = notes.Field("group", internal=True)
